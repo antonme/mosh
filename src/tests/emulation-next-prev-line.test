@@ -1,0 +1,60 @@
+#!/bin/sh
+
+#
+# Test CNL (CSI Ps E) and CPL (CSI Ps F), which move the cursor down or
+# up by Ps lines (default 1) and to the first column.
+#
+
+# shellcheck source=e2e-test-subrs
+. "$(dirname "$0")/e2e-test-subrs"
+PATH=$PATH:.:$srcdir
+# Top-level wrapper.
+if [ $# -eq 0 ]; then
+    e2e-test "$0" baseline post
+    exit
+fi
+
+# OK, we have arguments, we're one of the test hooks.
+if [ $# -ne 1 ]; then
+    fail "bad arguments %s\n" "$@"
+fi
+
+baseline()
+{
+    printf '\033[H\033[J'
+    # CPL with default, explicit and zero parameters.
+    printf 'aaaa\nbbbb\033[Fcc\n'
+    printf 'dddd\neeee\nffff\033[2Fgg\n'
+    printf 'hhhh\niiii\033[0Fjj\n'
+    # CNL with default and explicit parameters.
+    printf 'kkkk\033[Ell\n'
+    printf 'mmmm\033[2Enn\n'
+}
+
+post()
+{
+    capture="$(basename "$0").d/baseline.capture"
+    # CPL must not leave the cursor on the current line.
+    if grep -q 'bbbbcc' "$capture"; then
+	exit 1
+    fi
+    if ! grep -q '^ccaa *$' "$capture" ||
+	    ! grep -q '^ggdd *$' "$capture" ||
+	    ! grep -q '^jjhh *$' "$capture" ||
+	    ! grep -q '^kkkk *$' "$capture" ||
+	    ! grep -q '^ll *$' "$capture" ||
+	    ! grep -q '^mmmm *$' "$capture" ||
+	    ! grep -q '^nn *$' "$capture"; then
+	exit 1
+    fi
+    exit 0
+}
+
+case $1 in
+    baseline)
+	baseline;;
+    post)
+	post;;
+    *)
+	fail "unknown test argument %s\n" "$1";;
+esac
