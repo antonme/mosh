@@ -119,6 +119,14 @@ static void CSI_cursormove( Framebuffer* fb, Dispatcher* dispatch )
     case 'D':
       fb->ds.move_col( -num, true );
       break;
+    case 'E': /* CNL */
+      fb->ds.move_row( num, true );
+      fb->ds.move_col( 0 );
+      break;
+    case 'F': /* CPL */
+      fb->ds.move_row( -num, true );
+      fb->ds.move_col( 0 );
+      break;
     case 'H':
     case 'f':
       fb->ds.move_row( dispatch->getparam( 0, 1 ) - 1 );
@@ -133,6 +141,8 @@ static Function func_CSI_cursormove_A( CSI, "A", CSI_cursormove );
 static Function func_CSI_cursormove_B( CSI, "B", CSI_cursormove );
 static Function func_CSI_cursormove_C( CSI, "C", CSI_cursormove );
 static Function func_CSI_cursormove_D( CSI, "D", CSI_cursormove );
+static Function func_CSI_cursormove_E( CSI, "E", CSI_cursormove );
+static Function func_CSI_cursormove_F( CSI, "F", CSI_cursormove );
 static Function func_CSI_cursormove_H( CSI, "H", CSI_cursormove );
 static Function func_CSI_cursormove_f( CSI, "f", CSI_cursormove );
 
